@@ -140,8 +140,8 @@ function tap(X,Y){pend='';unlock();if(mode=='attract'){start();return}if(mode=='
 function spark(X,Y,c){for(let i=0;i<c;i++){const a=rnd(TAU),v=rnd(300,900);bits.push({sp:1,k:i%2?'sparkle':'coin',x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-300,r:0,vr:rnd(-6,6),s:rnd(34,64),t:0,life:.55})}}
 let ctaPress=0;
 function store(){ctaPress=1;play('ButtonPress',1);const u=/android/i.test(navigator.userAgent)?STORE.android:STORE.ios||STORE.android;pend=u}
-/* phones only let a page open from the end of a tap, so the store opens when the finger lifts */
-let pend='';function leave(e){const u=pend;if(!u)return;if(window.mraid&&mraid.open){pend='';mraid.open(u)}else if(window.open(u,'_blank'))pend='';else if(e.type!='touchend'||!window.PointerEvent){pend='';location.href=u}}
+/* phones only let a page open from the end of a tap, so the store opens when the finger lifts: in the same tab, or in a new one when the ad sits inside another page */
+let pend='';function leave(){const u=pend;if(!u)return;if(window.mraid&&mraid.open){pend='';mraid.open(u)}else if(window.top===window){pend='';location.href=u}else if(window.open(u,'_blank'))pend=''}
 for(const k of['touchend','click'])addEventListener(k,leave);
 const ev=e=>{const t=e.changedTouches?e.changedTouches[0]:e;return[t.clientX/innerWidth*VW,t.clientY/innerHeight*VH]};
 if(window.PointerEvent)cvs.addEventListener('pointerdown',e=>{e.preventDefault();tap(...ev(e))});else{cvs.addEventListener('touchstart',e=>{e.preventDefault();tap(...ev(e))},{passive:false});cvs.addEventListener('mousedown',e=>tap(...ev(e)))}
